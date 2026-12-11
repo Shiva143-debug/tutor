@@ -2,6 +2,7 @@ import { Link, Outlet } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/theme';
 import tutorProfile from '../assets/tutor-profile.jpg';
+import '../pages/Admin/Admin.css';
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
@@ -16,11 +17,14 @@ export default function AdminLayout() {
             <strong>BrightPath Tutors</strong>
           </Link>
           <div className="console-header-actions">
-            <button className="admin-mini-btn" onClick={toggleTheme} type="button">{theme === 'dark' ? 'Light' : 'Dark'}</button>
+            <button className="admin-mini-btn" onClick={toggleTheme} type="button" aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+              <i className={theme === 'dark' ? 'pi pi-sun' : 'pi pi-moon'} aria-hidden="true" />
+              <span className="nav-label">{theme === 'dark' ? 'Light' : 'Dark'}</span>
+            </button>
             <button className="console-profile" onClick={logout} title="Logout">
               <img src={tutorProfile} alt="" />
-              <span><strong>{user?.name || 'Admin'}</strong><small>Admin</small></span>
-              <i>⌄</i>
+              <span><strong>{user?.name || 'Admin'}</strong><small>Administrator</small></span>
+              <i className="pi pi-chevron-down" aria-hidden="true" />
             </button>
           </div>
         </div>

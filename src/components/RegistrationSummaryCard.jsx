@@ -1,37 +1,4 @@
-const FIELD_LABELS = {
-  studentName: 'Student name',
-  parentName: 'Parent / guardian',
-  email: 'Email address',
-  studentMobile: 'Student mobile',
-  parentMobile: 'Parent mobile',
-  gender: 'Gender',
-  dob: 'Date of birth',
-  address: 'Address',
-  city: 'City',
-  state: 'State',
-  photoName: 'Profile image',
-  currentClass: 'Current class',
-  schoolName: 'School',
-  board: 'Board / curriculum',
-  subjects: 'Subjects',
-  teachingMode: 'Teaching mode',
-  preferredTutorLocation: 'Preferred tutor location',
-  days: 'Available days',
-  timings: 'Preferred timings',
-  notes: 'Additional requirements',
-  fullName: 'Full name',
-  mobile: 'Mobile number',
-  altMobile: 'Alternate mobile',
-  qualification: 'Highest qualification',
-  college: 'College / university',
-  specialization: 'Specialization',
-  experience: 'Teaching experience',
-  languages: 'Languages',
-  classesFrom: 'From class',
-  classesTo: 'To class',
-  preferredTeachingLocation: 'Preferred teaching location',
-  feeExpected: 'Expected fee',
-};
+import { FIELD_LABELS } from './fieldLabels';
 
 const SECTIONS = {
   Student: [

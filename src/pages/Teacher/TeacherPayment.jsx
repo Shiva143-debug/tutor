@@ -3,6 +3,9 @@ import Stepper from '../../components/Stepper';
 import Button from '../../components/Button';
 import PaymentWizard from '../../components/PaymentWizard';
 import { useAppData } from '../../context/AppContext';
+import '../Registration.css';
+
+const steps = ['Personal Information', 'Qualifications & Preferences', 'Payment'];
 
 export default function TeacherPayment() {
   const location = useLocation();
@@ -13,13 +16,16 @@ export default function TeacherPayment() {
 
   if (!data) {
     return (
-      <div className="registration-page"><div className="container">
-        <div className="card" style={{ padding: 20 }}>
-          <h2 style={{ color: 'var(--navy)', marginTop: 0 }}>Missing enrolment data</h2>
-          <p style={{ fontSize: 13 }}>Please start teacher enrolment again.</p>
-          <Button onClick={() => navigate('/teacher/enrollment')}>Go to Teacher Enrolment</Button>
+      <div className="registration-page wizard-page teacher-payment-page">
+        <div className="container wizard-container">
+          <div className="wizard-card card" style={{ alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+            <span className="wizard-step-icon pi pi-exclamation-triangle" />
+            <h2 style={{ color: 'var(--navy)', margin: 0 }}>Missing enrolment data</h2>
+            <p style={{ fontSize: 13, color: 'var(--muted)' }}>Please start teacher enrolment again.</p>
+            <Button onClick={() => navigate('/teacher/enrollment')}>Go to Teacher Enrolment</Button>
+          </div>
         </div>
-      </div></div>
+      </div>
     );
   }
 
@@ -42,15 +48,14 @@ export default function TeacherPayment() {
   };
 
   return (
-    <div className="registration-page teacher-payment-page">
-      <div className="container registration-container">
-        <div className="teacher-payment-heading">
-          <div>
+    <div className="registration-page wizard-page payment-wizard-page teacher-payment-page">
+      <div className="container wizard-container">
+        <div className="wizard-top">
+          <div className="wizard-title">
             <span className="eyebrow">Teacher payment</span>
             <h1 className="section-title">Complete your teacher onboarding</h1>
-            <p>Review your submitted profile, choose a payment method, and finish in one secure step.</p>
           </div>
-          <Stepper steps={['Personal Information', 'Qualifications & Preferences', 'Payment']} current={3} />
+          <Stepper steps={steps} current={3} />
         </div>
         <PaymentWizard role="Teacher" data={data} fee={fee} onPay={payNow} stepNumber={3} />
       </div>

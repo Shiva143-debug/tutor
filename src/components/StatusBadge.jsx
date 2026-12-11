@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function StatusBadge({ status }) {
   const s = String(status || '').toLowerCase();
   if (s === 'paid' || s === 'success' || s === 'active') return <span className="badge success">{status}</span>;

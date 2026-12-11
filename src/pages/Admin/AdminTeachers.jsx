@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useAppData } from '../../context/AppContext';
 import StatusBadge from '../../components/StatusBadge';
+import MobileRecordList from '../../components/MobileRecordList';
 
 const DUMMY_TEACHERS = [
   { id: 'T-D1', fullName: 'Asha Verma', email: 'asha.verma@example.com', mobile: '9876543210', subjects: ['Math', 'Physics'], teachingMode: 'Online', paymentStatus: 'Paid', status: 'Active' },
@@ -12,60 +13,113 @@ export default function AdminTeachers() {
   const { teachers, updateTeacher } = useAppData();
   const [q, setQ] = useState('');
   const [paymentFilter, setPaymentFilter] = useState('');
+  const [showCards, setShowCards] = useState(false);
 
   // TODO: fetch from backend via api.fetchTeachers()
   const data = (teachers && teachers.length ? teachers : DUMMY_TEACHERS);
 
   const filtered = useMemo(() => {
-    return data.filter(t => {
-      const text = `${t.id || ''} ${t.fullName || ''} ${t.email || ''} ${t.mobile || ''} ${(t.subjects || []).join(' ')}`.toLowerCase();
-      const matchesQ = !q || text.includes(q.toLowerCase());
-      const matchesP = !paymentFilter || t.paymentStatus === paymentFilter;
-      return matchesQ && matchesP;
+    return data.filter((teacher) => {
+      const text = `${teacher.id || ''} ${teacher.fullName || ''} ${teacher.email || ''} ${teacher.mobile || ''} ${(teacher.subjects || []).join(' ')}`.toLowerCase();
+      const matchesQuery = !q || text.includes(q.toLowerCase());
+      const matchesPayment = !paymentFilter || teacher.paymentStatus === paymentFilter;
+      return matchesQuery && matchesPayment;
     });
   }, [data, q, paymentFilter]);
 
+  const toggleStatus = (teacher) => {
+    if (typeof updateTeacher === 'function' && teachers?.some((item) => item.id === teacher.id)) {
+      updateTeacher(teacher.id, { status: teacher.status === 'Active' ? 'Inactive' : 'Active' });
+    } else {
+      alert(`Demo record: ${teacher.fullName}`);
+    }
+  };
+
+  const mobileCards = filtered.map((teacher) => ({
+    id: teacher.id,
+    title: teacher.fullName || 'Teacher',
+    subtitle: `${teacher.id} · ${teacher.teachingMode || 'Mode not set'}`,
+    badge: <StatusBadge status={teacher.paymentStatus} />,
+    fields: [
+      ['Email', teacher.email || '—'],
+      ['Mobile', teacher.mobile || '—'],
+      ['Subjects', (teacher.subjects || []).join(', ') || '—'],
+      ['Payment', teacher.paymentStatus || '—'],
+      ['Status', teacher.status || '—'],
+    ],
+    actions: <button className="manage-button" onClick={() => toggleStatus(teacher)}>{teacher.status === 'Active' ? 'Deactivate' : 'Activate'}</button>,
+  }));
+
   return (
-    <div>
-      <span className="eyebrow">Admin Portal</span>
-      <h1 style={{ marginTop: 8, color: 'var(--navy)', fontSize: '1.4rem' }}>Teacher Registrations</h1>
-      <div className="card" style={{ padding: 12, marginBottom: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        <input className="input-control" style={{ maxWidth: 280 }} placeholder="Search..." value={q} onChange={(e)=>setQ(e.target.value)} />
-        <select className="select-control" style={{ maxWidth: 200 }} value={paymentFilter} onChange={(e)=>setPaymentFilter(e.target.value)}>
-          <option value="">All payments</option>
-          <option value="Paid">Paid</option>
-          <option value="Pending">Pending</option>
-        </select>
+    <div className={`admin-console ${showCards ? 'showing-cards' : ''}`}>
+      <div className="console-heading">
+        <div>
+          <span className="console-kicker">Faculty management</span>
+          <h1>Teacher Registrations</h1>
+          <p>Review tutor profiles, verify payments, and manage account access.</p>
+        </div>
+        <div className="console-heading-actions">
+          <button className="console-action mobile-records-toggle" onClick={() => setShowCards((value) => !value)}>
+            <i className={showCards ? 'pi pi-eye-slash' : 'pi pi-list'} /> {showCards ? 'Hide Teachers' : 'View Teachers'}
+          </button>
+        </div>
       </div>
-      <div className="table-wrap">
-        <table className="table">
-          <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Mobile</th><th>Subjects</th><th>Mode</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody>
-            {filtered.map(t => (
-              <tr key={t.id}>
-                <td>{t.id}</td>
-                <td>{t.fullName}</td>
-                <td>{t.email}</td>
-                <td>{t.mobile}</td>
-                <td>{(t.subjects || []).join(', ')}</td>
-                <td>{t.teachingMode || '—'}</td>
-                <td><StatusBadge status={t.paymentStatus} /></td>
-                <td><StatusBadge status={t.status} /></td>
-                <td>
-                  <button className="btn btn-secondary" style={{ padding: '6px 10px', fontSize: 12 }} onClick={()=>{
-                    if (typeof updateTeacher === 'function' && teachers?.some(x => x.id === t.id)) {
-                      updateTeacher(t.id, { status: t.status === 'Active' ? 'Inactive' : 'Active' });
-                    } else {
-                      alert(`Demo record: ${t.fullName}`);
-                    }
-                  }}>{t.status === 'Active' ? 'Deactivate' : 'Activate'}</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+
+      <div className="console-stats">
+        <article className="console-stat">
+          <span className="console-stat-icon pi pi-graduation-cap" />
+          <div><strong>{data.length}</strong><span>Total Teachers</span><small>on the platform</small></div>
+        </article>
+        <article className="console-stat">
+          <span className="console-stat-icon pi pi-check-circle" />
+          <div><strong>{data.filter((item) => item.status === 'Active').length}</strong><span>Active Accounts</span><small>available for matching</small></div>
+        </article>
+        <article className="console-stat">
+          <span className="console-stat-icon pi pi-clock" />
+          <div><strong>{data.filter((item) => item.paymentStatus === 'Pending').length}</strong><span>Pending Payments</span><small>awaiting verification</small></div>
+        </article>
       </div>
-      {!filtered.length ? <p style={{ color: '#60708d', fontSize: 13 }}>No records found.</p> : null}
+
+      <section className="console-panel">
+        <div className="console-toolbar">
+          <label className="console-search">
+            <span className="pi pi-search" aria-hidden="true" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, mobile or subject" />
+          </label>
+          <select className="select-control" value={paymentFilter} onChange={(e) => setPaymentFilter(e.target.value)} aria-label="Filter by payment status">
+            <option value="">All payments</option>
+            <option value="Paid">Paid</option>
+            <option value="Pending">Pending</option>
+          </select>
+        </div>
+        <div className="console-table-wrap">
+          <table className="console-table">
+            <thead>
+              <tr><th>ID</th><th>Teacher</th><th>Email / Mobile</th><th>Subjects</th><th>Mode</th><th>Payment</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              {filtered.map((teacher) => (
+                <tr key={teacher.id}>
+                  <td><strong>{teacher.id}</strong></td>
+                  <td><strong>{teacher.fullName}</strong></td>
+                  <td><strong>{teacher.email}</strong><small>{teacher.mobile}</small></td>
+                  <td><div className="subject-chips">{(teacher.subjects || []).map((subject) => <span key={subject}>{subject}</span>)}</div></td>
+                  <td><span className="class-pill">{teacher.teachingMode || '—'}</span></td>
+                  <td><StatusBadge status={teacher.paymentStatus} /></td>
+                  <td><StatusBadge status={teacher.status} /></td>
+                  <td>
+                    <button className="manage-button" onClick={() => toggleStatus(teacher)}>
+                      {teacher.status === 'Active' ? 'Deactivate' : 'Activate'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {showCards ? <MobileRecordList cards={mobileCards} emptyText="No teacher records match this view." /> : null}
+        {!filtered.length && !showCards ? <p className="console-empty">No teacher records match this view.</p> : null}
+      </section>
     </div>
   );
 }

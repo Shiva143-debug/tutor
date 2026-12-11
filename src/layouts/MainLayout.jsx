@@ -31,10 +31,13 @@ export default function MainLayout() {
           </Link>
           <div className="nav-actions">
             <button className="btn btn-secondary theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
-              <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>
-              {theme === 'dark' ? 'Light' : 'Dark'}
+              <i className={theme === 'dark' ? 'pi pi-sun' : 'pi pi-moon'} aria-hidden="true" />
+              <span className="nav-label">{theme === 'dark' ? 'Light' : 'Dark'}</span>
             </button>
-            <Link to="/login" className="btn btn-primary">Login</Link>
+            <Link to="/login" className="btn btn-primary" aria-label="Login">
+              <i className="pi pi-sign-in" aria-hidden="true" />
+              <span className="nav-label">Login</span>
+            </Link>
           </div>
         </div>
       </header>

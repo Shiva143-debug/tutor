@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="BrightPath Tutors - personalized tutoring for every learner." />
     <title>BrightPath Tutors</title>
+    <script>
+      try {
+        var theme = localStorage.getItem('bp_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.style.colorScheme = theme;
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,6 +1,8 @@
 import React from 'react';
 
 export default function Stepper({ steps, current }) {
+  const progress = Math.min(100, Math.max(0, (current / Math.max(steps.length, 1)) * 100));
+
   return (
     <div className="app-stepper">
       {steps.map((label, idx) => {
@@ -8,18 +10,18 @@ export default function Stepper({ steps, current }) {
         const active = n === current;
         const done = n < current;
         return (
-          <div className="app-step" key={label}>
-            <div style={{
-              width: 28, height: 28, borderRadius: '50%', display: 'grid', placeItems: 'center',
-              fontSize: 12, fontWeight: 700,
-              background: done || active ? 'var(--indigo)' : '#d9e1ef',
-              color: done || active ? '#fff' : '#4d5f7f'
-            }}>{n}</div>
-            <span className={active ? 'active' : ''}>{label}</span>
-            {idx < steps.length - 1 ? <span className="step-arrow">→</span> : null}
-          </div>
+          <React.Fragment key={label}>
+            <div className={`app-step ${active ? 'is-active' : ''} ${done ? 'is-done' : ''}`}>
+              <span className="app-step-index">{done ? '✓' : n}</span>
+              <span className="app-step-label">{label}</span>
+            </div>
+            {idx < steps.length - 1 ? <span className={`step-arrow ${done ? 'is-done' : ''}`}>→</span> : null}
+          </React.Fragment>
         );
       })}
+      <span className="app-stepper-track" aria-hidden="true">
+        <span className="app-stepper-fill" style={{ width: `${progress}%` }} />
+      </span>
     </div>
   );
 }
